@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 DVD/VOB -> MP4 converter (GUI)
-- Works on Linux and Windows (needs Python 3 + ffmpeg in PATH)
+- Works on Linux, Windows, and macOS (needs Python 3 + ffmpeg in PATH)
 - Merges VOB parts in correct filename order into a single MP4
 - Shows live progress
 """
@@ -21,6 +21,30 @@ APP_TITLE = "DVD/VOB to MP4"
 
 def is_windows():
     return os.name == 'nt'
+
+
+def is_mac():
+    return sys.platform == 'darwin'
+
+
+def is_linux():
+    return not is_windows() and not is_mac()
+
+
+def stat_size(path):
+    try:
+        return os.path.getsize(path)
+    except Exception:
+        if is_windows():
+            return 0
+        fmt = '-f%z' if is_mac() else '-c%s'
+        r = subprocess.run(['sudo', '-n', 'stat', fmt, path], capture_output=True, text=True)
+        if r.returncode == 0:
+            try:
+                return int(r.stdout.strip())
+            except Exception:
+                pass
+    return 0
 
 
 def which_ffmpeg():
@@ -99,11 +123,7 @@ def find_vobs(source):
                 try:
                     total += os.path.getsize(fp)
                 except Exception:
-                    if not is_windows():
-                        rr = subprocess.run(['sudo', '-n', 'stat', '-c%s', fp], capture_output=True, text=True)
-                        if rr.returncode == 0:
-                            try: total += int(rr.stdout.strip())
-                            except Exception: pass
+                    total += stat_size(fp)
             return total
         main = max(groups.keys(), key=group_size)
         selected = sorted(groups[main], key=lambda p: os.path.basename(p).lower())
@@ -114,18 +134,32 @@ def find_vobs(source):
 
 
 def get_size(path):
-    try:
-        return os.path.getsize(path)
-    except Exception:
-        if not is_windows():
-            r = subprocess.run(['sudo', '-n', 'stat', '-c%s', path], capture_output=True, text=True)
-            if r.returncode == 0:
-                try: return int(r.stdout.strip())
-                except Exception: pass
-    return 0
+    return stat_size(path)
 
 
 def detect_dvd():
+    if is_mac():
+        # macOS mounts discs/USB drives under /Volumes
+        volumes = '/Volumes'
+        try:
+            names = os.listdir(volumes)
+        except Exception:
+            names = []
+        for name in names:
+            if not name or name.startswith('.'):
+                continue
+            root = os.path.join(volumes, name)
+            for marker in ('VIDEO_TS', 'video_ts'):
+                if os.path.isdir(os.path.join(root, marker)):
+                    return root
+            try:
+                for entry in os.listdir(root):
+                    if entry.lower().endswith('.vob'):
+                        return root
+            except Exception:
+                pass
+        return ''
+
     if is_windows():
         # return first drive that has VIDEO_TS
         import string
@@ -260,7 +294,7 @@ class App(tk.Tk):
             self.src_var.set(mp)
             self.status_var.set(f"DVD detected: {mp}")
         else:
-            messagebox.showerror(APP_TITLE, "No DVD detected. On Windows pick the DVD drive (e.g. D:\\). On Linux insert/mount the disc.")
+            messagebox.showerror(APP_TITLE, "No DVD detected. On Windows pick the DVD drive (e.g. D:\\), on macOS pick the /Volumes disc folder, and on Linux insert/mount the disc.")
 
     def browse_out(self):
         f = filedialog.asksaveasfilename(title="Save MP4 as", defaultextension='.mp4',

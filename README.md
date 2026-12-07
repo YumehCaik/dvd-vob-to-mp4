@@ -16,18 +16,20 @@ If you are searching for a way to convert **cassette to DVD to MP4**, **VHS DVD 
 - Manual ordering mode in the GUI: scan, then move/remove VOB parts before converting
 - Live progress monitor: percent, GB read/total, ffmpeg time/speed, and log output
 - Batch mode: select a parent folder (e.g. a USB drive) and convert every subfolder containing VOBs
-- Works on Linux and Windows
+- Works on Linux, Windows, and macOS
 
 ## Files
 
-- `dvd-to-mp4-gui.py` — main GUI app (Linux/Windows)
+- `dvd-to-mp4-gui.py` — main GUI app (Linux/Windows/macOS)
 - `dvd-to-mp4-gui-windows.bat` — Windows launcher
+- `dvd-to-mp4-gui-mac.command` — macOS terminal-style launcher
+- `DVD-to-MP4.app/` — minimal macOS app bundle (keep next to `dvd-to-mp4-gui.py`)
 - `dvd-to-mp4.sh` — Linux CLI converter
 - `DVD-to-MP4.desktop.example` — example Linux desktop launcher
 
 ## Requirements
 
-### Both platforms
+### All platforms
 
 - Python 3 (GUI only)
 - `ffmpeg` available in `PATH`, or `ffmpeg.exe` placed next to the GUI script on Windows
@@ -59,6 +61,25 @@ winget install Gyan.FFmpeg
 
 Then put `dvd-to-mp4-gui.py` and `dvd-to-mp4-gui-windows.bat` in the same folder and run the `.bat` file.
 
+### macOS
+
+Install Python 3 and ffmpeg with Homebrew, for example:
+
+```bash
+brew install python ffmpeg
+```
+
+Or install Python from python.org and ffmpeg from osxexperts.net / Homebrew. Then keep `dvd-to-mp4-gui.py`, `dvd-to-mp4-gui-mac.command`, and `DVD-to-MP4.app` together.
+
+If macOS blocks the launcher, right-click it and choose **Open**, or run:
+
+```bash
+chmod +x dvd-to-mp4-gui-mac.command
+./dvd-to-mp4-gui-mac.command
+```
+
+The GUI's **Detect DVD** button scans `/Volumes` for a disc/USB volume containing `VIDEO_TS` or loose `.VOB` files.
+
 ## GUI usage
 
 ```bash
@@ -66,7 +87,7 @@ python3 dvd-to-mp4-gui.py
 ```
 
 1. Select a source:
-   - a DVD mount/drive containing `VIDEO_TS`, or
+   - a DVD mount/drive containing `VIDEO_TS` (for example `/Volumes/DISCNAME` on macOS), or
    - a folder containing `.VOB` files
 2. Click **Scan VOBs**.
 3. Choose the merge order:
