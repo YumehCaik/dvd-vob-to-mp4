@@ -105,6 +105,10 @@ The CLI selects the largest `VTS_XX_*` title set and merges its VOB parts in fil
 - The default quality is CRF 20. Lower CRF means better quality and larger files; higher CRF means smaller files.
 - Re-encoding to H.264 often produces a much smaller MP4 than the original MPEG-2 VOBs while keeping similar visual quality.
 
+## Contributors
+
+See [CREDITS.md](CREDITS.md).
+
 ## License
 
 No license file is included by default. Add one if you want to define reuse terms.
