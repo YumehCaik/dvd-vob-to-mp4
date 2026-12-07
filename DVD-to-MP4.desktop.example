@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=DVD/VOB to MP4
+Comment=Convert DVD or VOB folders to MP4
+Exec=python3 /home/deck/dvd-to-mp4-gui.py
+Terminal=false
+Categories=AudioVideo;Video;

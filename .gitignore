@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+
+# Media files are not source code
+*.mp4
+*.vob
+*.VOB
+*.iso
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
